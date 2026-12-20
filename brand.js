@@ -4,6 +4,9 @@
 const brandFields=['About','Hours','Socials','Website','Logo','Gallery','ResearchSources'];
 let brandLead=null,brandGeneration=0,brandCandidates=[],brandBusy=false;
 const brandTaxonomy={
+ health_care:['Salud','Atención y bienestar','Consulta de servicios de salud'],
+ medical_center:['Centro médico','Atención a tu salud','Consulta de servicios de salud'],
+ retail:['Comercio','Descubre nuestra propuesta','Información de productos'],
  'dental clinic':['Odontología','Atención odontológica','Consulta de servicios dentales'],
  dentist:['Odontología','Atención odontológica','Consulta de servicios dentales'],
  optometry:['Optometría','Cuida tu salud visual','Consulta de atención visual'],
@@ -54,3 +57,4 @@ function brandPrompt(){const v=studioValues(),l=brandLead||{};return 'Investiga 
 function brandImport(){const raw=$('brandResearchInput').value.trim();if(!raw){toast('Pega la investigación o la información pública del negocio.');return}let data;try{data=JSON.parse(raw.replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''));if(!data||Array.isArray(data)||typeof data!=='object')throw Error()}catch{const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);data={};const fields={descripcion:'description',descripción:'description',bio:'description',acerca:'about',servicios:'services',horario:'hours',direccion:'address',dirección:'address',telefono:'phone',teléfono:'phone',correo:'email',whatsapp:'whatsapp',web:'website',redes:'socials',color:'color',titular:'headline'};const free=[];let current='';for(const line of lines){const m=line.match(/^([^:]{2,22}):\s*(.*)$/);const k=m&&fields[m[1].toLowerCase().trim()];if(k){current=k;data[k]=m[2]}else if(current==='services')data.services+=(data.services?'\n':'')+line.replace(/^[-•]\s*/,'');else free.push(line)}if(free.length&&!data.description)data.description=free.join(' ').slice(0,1200);data.sources=['Información aportada por el usuario (pendiente de verificar)']}
  const n=brandApplyResearch(data,'Investigación aportada por el usuario; revisar fuentes');$('brandResearchStatus').textContent='Se incorporaron '+n+' campos editables. Comprueba las fuentes antes de presentar la propuesta.'}
 function brandSetup(){$('brandAuto').onclick=()=>tryBrandWebsite(true);$('brandImport').onclick=brandImport;$('brandCopy').onclick=()=>{const text=brandPrompt();if(!studioValues().name)return toast('Selecciona un prospecto primero.');if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>{$('brandResearchStatus').textContent='Solicitud copiada. Pégala en ChatGPT, copia el JSON resultante y tráelo a este panel.'}).catch(()=>prompt('Copia la solicitud:',text));else prompt('Copia la solicitud:',text)};$('brandResearchInput').oninput=()=>{}}
+

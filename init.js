@@ -1,2 +1,3 @@
 'use strict';
-modeSetup();studioSetup();brandSetup();backupSetup();outreachSetup();
+modeSetup();studioSetup();brandSetup();backupSetup();outreachSetup();aiStudioSetup();
+

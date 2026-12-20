@@ -3,6 +3,10 @@
 import argparse
 import json
 import math
+import os
+import re
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 import shutil
 import subprocess
 import tempfile
@@ -27,6 +31,44 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
+    def do_POST(self):
+        if urlparse(self.path).path != "/api/gemini":
+            return self.send_json({"error":"Ruta no encontrada."},404)
+        host = self.headers.get("Host", "")
+        origin = self.headers.get("Origin", "")
+        if host not in (f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}") or origin != "http://" + host or self.headers.get("Sec-Fetch-Site") not in (None,"same-origin"):
+            return self.send_json({"error":"Solo se permiten solicitudes desde Prospecta local."},403)
+        key = os.environ.get("GEMINI_API_KEY","").strip()
+        if not key:
+            return self.send_json({"error":"Configura GEMINI_API_KEY en el servidor local y reinícialo."},400)
+        model = os.environ.get("GEMINI_MODEL","gemini-3.5-flash-lite")
+        if not re.fullmatch(r"gemini-[a-zA-Z0-9.-]+", model):
+            return self.send_json({"error":"GEMINI_MODEL no es válido."},400)
+        try:
+            size = int(self.headers.get("Content-Length","0"))
+            if not 1 <= size <= 25000:
+                raise ValueError()
+            prompt = json.loads(self.rfile.read(size)).get("prompt","")
+            if not isinstance(prompt,str) or not 1 <= len(prompt) <= 10000:
+                raise ValueError()
+        except (ValueError,AttributeError):
+            return self.send_json({"error":"Solicitud de diseño no válida."},400)
+        payload = {"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":2048}}
+        req = Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                      data=json.dumps(payload).encode(),headers={"Content-Type":"application/json","x-goog-api-key":key},method="POST")
+        try:
+            with urlopen(req,timeout=90) as response:
+                result = json.loads(response.read(2*1024*1024))
+            text = "".join(p.get("text","") for p in result.get("candidates",[{}])[0].get("content",{}).get("parts",[]) if not p.get("thought"))
+            if not text:
+                return self.send_json({"error":"Gemini devolvió una respuesta vacía."},502)
+            return self.send_json({"text":text})
+        except HTTPError as e:
+            messages = {400:"Solicitud o clave no válida.",401:"Clave de Gemini no válida.",403:"No tienes acceso a ese modelo.",404:"Modelo no disponible. Configura GEMINI_MODEL.",429:"Se alcanzó la cuota de Gemini."}
+            return self.send_json({"error":messages.get(e.code,"Gemini API respondió con un error.")},e.code if e.code in messages else 502)
+        except (OSError,ValueError,IndexError,KeyError):
+            return self.send_json({"error":"No se pudo completar la conexión con Gemini API."},502)
 
     def do_GET(self):
         u = urlparse(self.path)
@@ -81,3 +123,4 @@ if __name__=="__main__":
     try: server.serve_forever()
     except KeyboardInterrupt: pass
     finally: server.server_close()
+
