@@ -1,2 +1,2 @@
 'use strict';
-modeSetup();studioSetup();backupSetup();outreachSetup();
+modeSetup();studioSetup();brandSetup();backupSetup();outreachSetup();
