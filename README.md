@@ -49,3 +49,9 @@ El orden del bounding box es oeste, sur, este, norte. Omite `--bbox` para proces
 `index.html`, `app.js`, `extras.js`, `init.js`, `extra.css`: app completa.
 `serve.py`: servidor de búsqueda Overture opcional.
 `convert_osm.py`: importador regional OpenStreetMap opcional.
+
+## Priorización y contacto comercial
+
+Los resultados se ordenan por una puntuación local de 0–100, sin IA de pago: sitio web no registrado (+35), verificación manual de ausencia de web (+15), correo (+20), WhatsApp registrado (+15) o teléfono internacional (+8) / local (+5), red social (+10) y sector relevante (+5). Alta: 70 o más; media: 45–69; baja: menos de 45. Ganados/descartados se muestran como cerrados. Es una heurística, no una garantía de que el negocio no tenga página o quiera comprar.
+
+Selecciona **Contactar** en un resultado o en tu cartera. Puedes revisar los motivos de la puntuación, seleccionar correo o WhatsApp, completar el destinatario comercial y generar un mensaje editable en español o inglés de primer contacto, propuesta de boceto o seguimiento. Puedes copiarlo o abrir un borrador en Gmail, tu cliente de correo o WhatsApp. No hay envío automático ni campaña masiva. Registra el contacto solo después de enviarlo; el estado y la fecha se conservan en tu CRM local. Utiliza contactos comerciales públicos y respeta las solicitudes de no contacto y las normas de comunicación aplicables.
