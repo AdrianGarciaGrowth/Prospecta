@@ -1,0 +1,51 @@
+# Prospecta — edición portable (sin créditos de IA)
+
+Una aplicación de prospección, CRM y diseño de bocetos en HTML/CSS/JS. No requiere OpenAI, una clave de Google Maps, ni modelos de IA. La información de contacto solo aparece cuando la fuente la registra o tú la introduces; los datos pueden estar incompletos o desactualizados.
+
+## Inicio rápido sin instalar nada
+1. Descomprime el ZIP. Entra a la carpeta y abre `index.html` en tu navegador.
+2. En Base de negocios, abre [Overture Maps Explorer](https://explore.overturemaps.org/). Mueve el mapa a la zona elegida, activa **Places**, desactiva las otras capas y descarga los datos visibles (Download Visible, formato GeoJSON).
+3. Vuelve a Prospecta, selecciona ese archivo e impórtalo. La base se guarda en IndexedDB de tu navegador. Usa **Explorar base local**, mueve el mapa al punto deseado o pega coordenadas latitud, longitud (p. ej. 4.8133, -75.6961). Busca y filtra por sector o ausencia de sitio web.
+4. Guarda negocios y verifica sus datos; genera propuestas desde cada resultado o en **Diseñar sitios web**. Elige un estilo, ajusta el texto y descarga el HTML. Los datos, borradores y CRM no se suben a servidores. No borres los datos del navegador sin exportar copias.
+    
+Se recomienda iniciar con un servidor local para almacenamiento estable en un origen fijo. Si el navegador no permite IndexedDB desde archivo local, sigue la siguiente sección.
+
+## Búsqueda automática con Overture desde el PC (sin clave ni créditos)
+Instala Python 3.10 o posterior desde https://python.org/downloads/ y activa la opción de agregar Python al PATH. Abre la terminal en la carpeta descomprimida y ejecuta:
+
+```sh
+python -m pip install overturemaps
+python serve.py
+```
+
+En Windows, si `python` no existe, usa `py` en ambos comandos. Abre http://127.0.0.1:8765/ y selecciona **Overture automático · servidor local**. Busca por ciudad o con coordenadas / mapa. El servidor descarga únicamente el área solicitada y filtra por radio. La descarga depende de internet, del servicio abierto de datos y de los recursos de tu PC; no hay garantía de disponibilidad. Puede tardar. Para cerrar, pulsa Ctrl+C en la terminal.
+
+Si el servidor dice que no encontró el cliente, añade la carpeta Scripts de Python al PATH o instala en un entorno virtual y ejecuta el servidor desde ese entorno. La aplicación no envía mensajes automáticamente. Los correos y redes de Overture dependen de los registros publicados; un teléfono no demuestra que tenga WhatsApp. 
+
+## Búsqueda en bases regionales OSM PBF
+Descarga el extracto de la región en [Geofabrik](https://download.geofabrik.de/). Ejemplo Colombia: https://download.geofabrik.de/south-america/colombia.html. Instala la biblioteca:
+
+```sh
+python -m pip install osmium
+python convert_osm.py colombia-latest.osm.pbf negocios.json --bbox -76.0 4.6 -75.4 5.0
+```
+
+El orden del bounding box es oeste, sur, este, norte. Omite `--bbox` para procesar el extracto completo; asegúrate de tener RAM suficiente. El conversor almacena establecimientos etiquetados en nodos y vías (centro aproximado), no relaciones. Importa `negocios.json`. También acepta el JSON de Overpass, GeoJSON de puntos Overture o CSV propio con las columnas de la plantilla. Las bases se pueden reemplazar por nuevos extractos, sin cambiar los prospectos ya guardados.
+
+## GitHub / GitHub Pages
+1. Crea un repositorio nuevo en https://github.com/new (público solo si quieres que el código sea público).
+2. Sube los archivos descomprimidos, con `index.html` en la raíz. **No subas bases de clientes, CRM, exportaciones, archivos de contacto, ni información privada**.
+3. Para publicar la versión estática, en Settings > Pages > Build and deployment > Deploy from a branch, elige `main` y `/ (root)`. GitHub Pages tiene sus propias condiciones de uso y una página publicada puede ser pública. Para uso privado, usa el servidor local.
+4. GitHub Pages no ejecuta Python: allí funcionan el modo de importación local, OpenStreetMap en línea, CRM y generador. El modo Overture automático requiere `serve.py` local. No necesitas subir una base de negocios al repositorio.
+
+## Datos y límites
+- Overture Places: https://docs.overturemaps.org/guides/places/ — CDLA Permissive 2.0 / Apache 2.0 según fuente; información de atribución: https://docs.overturemaps.org/attribution/.
+- OSM: © OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/copyright. Nominatim y Overpass públicos tienen límites y pueden no estar disponibles. Las consultas locales importadas no usan esos servicios (los mosaicos visuales del mapa sí pueden necesitar internet).
+- Un registro sin web no equivale a negocio sin web. Verifica con su ficha y sitio oficial antes de contactar. Datos de contacto comerciales públicos únicamente.
+- El generador utiliza plantillas; **no es un generador de IA** y no inventa reseñas ni valores. Corrige titular, servicios, contacto e imágenes con información aprobada por el negocio. Descarga un HTML completo y editable, que se puede usar como propuesta o base para su propio sitio.
+- La aplicación no tiene cuentas ni sincronización entre dispositivos. Conserva tus datos localmente y exporta CSV con frecuencia. No guarda claves API ni envía correos/WhatsApp de manera automática.
+
+## Archivos
+`index.html`, `app.js`, `extras.js`, `init.js`, `extra.css`: app completa.
+`serve.py`: servidor de búsqueda Overture opcional.
+`convert_osm.py`: importador regional OpenStreetMap opcional.
