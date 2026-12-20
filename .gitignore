@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env
+*.osm.pbf
+*.geojson
+negocios.json
+prospecta-copia.json
+prospecta-clientes.csv
+*.tmp
