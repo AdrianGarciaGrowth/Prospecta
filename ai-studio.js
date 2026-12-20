@@ -10,18 +10,18 @@ function aiPrompt(v,web=false){
 function aiStatus(msg){$('aiStatus').textContent=msg;$('aiPreviewStatus').textContent=msg}
 function aiView(){document.querySelector('.studio-preview').scrollIntoView({behavior:'smooth',block:'start'})}
 function aiImmediate(){if(!generateDraft())return false;aiView();return true}
-function aiParse(raw){
+function aiParse(raw,external=false){
  let s=String(raw||'').trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,'');
  let j;try{j=JSON.parse(s)}catch{const start=s.indexOf('{'),end=s.lastIndexOf('}');if(start<0||end<=start)throw Error('La respuesta no contiene un objeto JSON válido.');j=JSON.parse(s.slice(start,end+1))}
  if(!j||Array.isArray(j)||typeof j!=='object')throw Error('La respuesta debe ser un objeto JSON.');
  const out={};for(const [k,max] of [['headline',150],['description',700],['about',1200]])if(typeof j[k]==='string'&&j[k].trim())out[k]=j[k].trim().slice(0,max);
  if(['modern','editorial','bold'].includes(j.style))out.style=j.style;
  if(/^#[0-9a-f]{6}$/i.test(j.color||''))out.color=j.color;
- if(!out.headline||!out.description)throw Error('La respuesta no incluye titular y descripción.');
+ if(external){for(const k of ['services','hours'])if(typeof j[k]==='string'&&j[k].trim())out[k]=j[k].trim().slice(0,3000);if(Array.isArray(j.sources)){const sources=j.sources.map(x=>typeof x==='string'?brandUrl(x):'').filter(Boolean);if(sources.length)out.researchsources=brandUnique([...(studioValues().researchsources||'').split('\n'),...sources]).join('\n')}}if(!out.headline||!out.description)throw Error('La respuesta no incluye titular y descripción.');
  return out;
 }
 function aiUseResult(raw,before,provider){
- const data=aiParse(raw);const current=studioValues();
+ const data=aiParse(raw,provider==='asistente externo');const current=studioValues();
  if(before&&(current.name!==before.name||current.address!==before.address||draftLeadId!==before.leadId||brandGeneration!==before.generation))throw Error('Cambiaste de prospecto. No se aplicó la respuesta anterior.');
  if(before)for(const k of Object.keys(data))if(current[k]!==before[k])delete data[k];
  if(!Object.keys(data).length)throw Error('Los campos se editaron mientras se generaba. Se conservaron tus cambios.');
@@ -33,7 +33,7 @@ async function aiRun(){
  const v=studioValues();if(!v.name){toast('Selecciona un prospecto o escribe un nombre comercial.');$('studioName').focus();return}
  if(!aiImmediate())return;
  const engine=$('aiEngine').value;
- if(engine==='template'){aiStatus('Página lista: diseño inmediato sin IA.');return}
+ if(engine==='template'){aiStatus('Página completa lista. El modo actual no usa IA ni consume créditos.');return}
  const job=new AbortController();aiJob=job;const before={...v,leadId:draftLeadId,generation:brandGeneration};let session;
  $('aiGenerate').disabled=true;$('topAI').disabled=true;$('aiCancel').classList.remove('hide');
  try{
@@ -63,8 +63,9 @@ async function aiRun(){
 }
 function aiStudioSetup(){
  $('topGenerate').onclick=aiImmediate;$('generateDraft').onclick=aiImmediate;
- $('aiGenerate').onclick=aiRun;$('topAI').onclick=aiRun;$('aiCancel').onclick=()=>aiJob?.abort();
+ $('aiGenerate').onclick=aiRun;$('topAI').onclick=aiRun;const engineLabel=()=>{$('aiGenerate').textContent=$('aiEngine').value==='template'?'Generar página completa':'Generar con IA';$('topAI').textContent=$('aiEngine').value==='template'?'Generar página completa':'Generar con IA'};$('aiEngine').addEventListener('change',engineLabel);engineLabel();$('aiCancel').onclick=()=>aiJob?.abort();
  $('fullPreview').onclick=()=>{if(!generateDraft())return;const url=URL.createObjectURL(new Blob([draftHTML],{type:'text/html;charset=utf-8'}));window.open(url,'_blank','noopener,noreferrer');setTimeout(()=>URL.revokeObjectURL(url),120000)};
  $('aiCopyPrompt').onclick=async()=>{const v=studioValues();if(!v.name)return toast('Selecciona un prospecto primero.');const p=aiPrompt(v,true);try{await navigator.clipboard.writeText(p);toast('Solicitud copiada. Pégala en tu asistente.')}catch{prompt('Copia esta solicitud:',p)}};
  $('aiApply').onclick=()=>{if(!studioValues().name)return toast('Selecciona un prospecto primero.');try{aiUseResult($('aiResponse').value,null,'asistente externo');$('aiResponse').value=''}catch(e){aiStatus(e.message);toast('No se aplicó la respuesta. Comprueba el JSON.')}};
 }
+
