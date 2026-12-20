@@ -58,3 +58,4 @@ function brandImport(){const raw=$('brandResearchInput').value.trim();if(!raw){t
  const n=brandApplyResearch(data,'Investigación aportada por el usuario; revisar fuentes');$('brandResearchStatus').textContent='Se incorporaron '+n+' campos editables. Comprueba las fuentes antes de presentar la propuesta.'}
 function brandSetup(){$('brandAuto').onclick=()=>tryBrandWebsite(true);$('brandImport').onclick=brandImport;$('brandCopy').onclick=()=>{const text=brandPrompt();if(!studioValues().name)return toast('Selecciona un prospecto primero.');if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>{$('brandResearchStatus').textContent='Solicitud copiada. Pégala en ChatGPT, copia el JSON resultante y tráelo a este panel.'}).catch(()=>prompt('Copia la solicitud:',text));else prompt('Copia la solicitud:',text)};$('brandResearchInput').oninput=()=>{}}
 
+

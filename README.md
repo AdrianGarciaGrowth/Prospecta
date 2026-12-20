@@ -1,4 +1,4 @@
-# Prospecta — edición portable (sin créditos de IA)
+# Prospectium — edición portable (sin créditos de IA)
 
 Una aplicación de prospección, CRM y diseño de bocetos en HTML/CSS/JS. No requiere OpenAI, una clave de Google Maps, ni modelos de IA. La información de contacto solo aparece cuando la fuente la registra o tú la introduces; los datos pueden estar incompletos o desactualizados.
 
@@ -77,3 +77,7 @@ La IA devuelve texto y opciones visuales estructuradas, no scripts ejecutables. 
 ## Vista previa y enlaces compartibles
 A partir de v7 la vista previa no utiliza iframe ni srcdoc. El HTML se renderiza en DOM aislado; el boceto completo no depende de Gemini. Los diseños por sector incluyen portada, consulta de servicios, marca, contacto, ubicación, FAQ y pie de página; imágenes y horarios solo cuando estén disponibles. El generador de prompts reúne información comercial disponible y adapta la solicitud a ChatGPT, Gemini, Claude, Copilot, Perplexity u otra IA, para HTML completo o JSON importable. 
 La opción Compartir crea un enlace con los datos comerciales de la propuesta comprimidos en el fragmento de la URL (sin guardar la cartera ni las notas privadas en un servidor). Cualquier persona con el enlace podrá verlo. El enlace no es un sitio final publicado bajo dominio propio; los cambios posteriores requieren un nuevo enlace. Enlaces largos pueden ser truncados por algunas aplicaciones; descarga el HTML en ese caso. WhatsApp y correo abren un mensaje editable, no lo envían automáticamente. 
+
+
+## Prospectium — actualización de marca y vista previa
+Identidad de Adrián García en negro y dorado; menú inferior móvil y pestañas de personalización/vista previa. El generador renderiza HTML directamente en la página, sin iframe ni Shadow DOM. La ruta anterior y las claves de almacenamiento permanecen para conservar la cartera local. Entrada recomendada: prospectium.html.
