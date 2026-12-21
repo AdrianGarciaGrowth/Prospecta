@@ -8,3 +8,6 @@ bootModule('búsqueda',modeSetup);
 bootModule('marca',brandSetup);
 bootModule('copias',backupSetup);
 bootModule('contacto',outreachSetup);
+
+
+bootModule('geografía',geographySetup);
