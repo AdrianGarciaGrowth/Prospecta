@@ -11,3 +11,5 @@ bootModule('contacto',outreachSetup);
 
 
 bootModule('geografía',geographySetup);
+
+bootModule('reputación',reviewsSetup);
